@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#9bd5ff">
+  <title>Project Cartoon City – Meadow Test 0.2</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#9bd5ff; touch-action:none; }
+    #scene { display:block; width:100%; height:100%; }
+    .hud { position:fixed; z-index:2; left:18px; top:16px; pointer-events:none; color:rgba(20,54,77,.76); text-shadow:0 1px 5px rgba(255,255,255,.55); }
+    .hud strong { display:block; font-size:12px; letter-spacing:.16em; font-weight:800; }
+    .hud span { display:block; margin-top:5px; font-size:10px; letter-spacing:.12em; opacity:.72; }
+    .hint { position:fixed; z-index:2; bottom:17px; left:50%; transform:translateX(-50%); color:rgba(20,54,77,.72); font-size:11px; letter-spacing:.04em; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.30); border:1px solid rgba(255,255,255,.38); backdrop-filter:blur(8px); white-space:nowrap; pointer-events:none; }
+    #error { display:none; position:fixed; inset:0; z-index:5; align-items:center; justify-content:center; padding:24px; color:#17374e; background:#b9e2ff; text-align:center; }
+    #error div { max-width:440px; line-height:1.55; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="hud"><strong>PROJECT CARTOON CITY</strong><span>MEADOW TEST · 0.2</span></div>
+  <div class="hint">Ziehen zum Umschauen · Zwei Finger zum Zoomen</div>
+  <div id="error"><div><strong>Die 3D-Welt konnte nicht geladen werden.</strong><br>Bitte prüfe deine Internetverbindung und öffne die Seite erneut. Dein Browser muss WebGL unterstützen.</div></div>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+    const canvas = document.querySelector('#scene');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const sky = new THREE.Color('#9bd5ff');
+    scene.background = sky;
+    scene.fog = new THREE.Fog('#b9e2ff', 95, 310);
+
+    const camera = new THREE.PerspectiveCamera(57, window.innerWidth / window.innerHeight, 0.1, 700);
+    camera.position.set(0, 8, 30);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 4, -34);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = false;
+    controls.minDistance = 13;
+    controls.maxDistance = 95;
+    controls.minPolarAngle = 0.48;
+    controls.maxPolarAngle = 1.48;
+    controls.rotateSpeed = 0.48;
+    controls.zoomSpeed = 0.65;
+    controls.update();
+
+    const hemisphere = new THREE.HemisphereLight(0xe5f5ff, 0x63833b, 1.55);
+    scene.add(hemisphere);
+
+    const sunLight = new THREE.DirectionalLight(0xfff3d7, 2.15);
+    sunLight.position.set(-75, 95, -110);
+    scene.add(sunLight);
+
+    // Flat, uninterrupted meadow. The individual blades below provide the 3D grass detail.
+    const groundGeo = new THREE.PlaneGeometry(650, 650, 1, 1);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundMat = new THREE.MeshStandardMaterial({ color: '#78bd4d', roughness: 1, metalness: 0 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.y = -0.045;
+    scene.add(ground);
+
+    // A single tapered, gently curved 3D blade; InstancedMesh keeps the field mobile-friendly.
+    const bladeGeo = new THREE.BufferGeometry();
+    bladeGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+      -0.13, 0, 0,  0.13, 0, 0,
+      -0.075, 0.36, 0,  0.075, 0.36, 0.015,
+      0.018, 0.82, 0.055
+    ], 3));
+    bladeGeo.setIndex([0,2,4, 0,4,3, 0,3,1, 1,3,4]);
+    bladeGeo.computeVertexNormals();
+    const bladeMat = new THREE.MeshStandardMaterial({ color: '#78c64b', roughness: 0.93, side: THREE.DoubleSide });
+    const bladeCount = 26000;
+    const grass = new THREE.InstancedMesh(bladeGeo, bladeMat, bladeCount);
+    grass.frustumCulled = true;
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    let seed = 72419;
+    function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (let i = 0; i < bladeCount; i++) {
+      const x = (random() - 0.5) * 310;
+      const z = (random() - 0.5) * 310;
+      const height = 0.62 + random() * 0.9;
+      const width = 0.72 + random() * 0.75;
+      dummy.position.set(x, 0, z);
+      dummy.rotation.set(0, random() * Math.PI * 2, (random() - 0.5) * 0.10);
+      dummy.scale.set(width, height, width);
+      dummy.updateMatrix();
+      grass.setMatrixAt(i, dummy.matrix);
+      const hue = 0.255 + (random() - 0.5) * 0.045;
+      const sat = 0.42 + random() * 0.20;
+      const light = 0.34 + random() * 0.20;
+      color.setHSL(hue, sat, light);
+      grass.setColorAt(i, color);
+    }
+    grass.instanceMatrix.needsUpdate = true;
+    if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
+    scene.add(grass);
+
+    // Warm sun disc in the open sky.
+    const sun = new THREE.Mesh(
+      new THREE.SphereGeometry(7.2, 32, 24),
+      new THREE.MeshBasicMaterial({ color: '#fff2c7' })
+    );
+    sun.position.set(-74, 58, -185);
+    scene.add(sun);
+
+    // Soft, volumetric-looking cloud groups made from overlapping 3D ellipsoids.
+    const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0 });
+    function makeCloud(x, y, z, scale) {
+      const group = new THREE.Group();
+      const puffs = [
+        [-2.4, 0.0, 0.0, 2.7, 1.1, 1.25],
+        [-0.8, 0.75, 0.0, 3.2, 1.65, 1.55],
+        [1.5, 0.35, 0.0, 3.0, 1.35, 1.45],
+        [3.0, 0.0, 0.1, 2.15, 0.95, 1.15],
+        [0.3, -0.28, 0.65, 3.65, 0.75, 1.25]
+      ];
+      for (const puff of puffs) {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), cloudMat);
+        mesh.position.set(puff[0], puff[1], puff[2]);
+        mesh.scale.set(puff[3], puff[4], puff[5]);
+        group.add(mesh);
+      }
+      group.position.set(x, y, z);
+      group.scale.setScalar(scale);
+      scene.add(group);
+    }
+    makeCloud(-43, 42, -90, 1.0);
+    makeCloud(7, 48, -150, 0.82);
+    makeCloud(58, 38, -105, 0.95);
+    makeCloud(-103, 51, -210, 0.78);
+    makeCloud(112, 47, -235, 0.9);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      controls.update();
+      // Barely perceptible drift gives the sky a calm, living feel.
+      scene.children.forEach((obj) => {
+        if (obj.userData.cloudBaseX !== undefined) {
+          obj.position.x = obj.userData.cloudBaseX + Math.sin(t * 0.025 + obj.userData.phase) * 1.7;
+        }
+      });
+      renderer.render(scene, camera);
+    }
+    scene.children.filter(obj => obj.type === 'Group').forEach((obj, i) => {
+      obj.userData.cloudBaseX = obj.position.x;
+      obj.userData.phase = i * 1.7;
+    });
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    document.addEventListener('contextmenu', event => event.preventDefault());
+  </script>
+</body>
+</html>
