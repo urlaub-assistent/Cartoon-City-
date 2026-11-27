@@ -1,19 +1,20 @@
 # Project Cartoon City
 
-Kleines 3D-Browserprojekt. Aktueller Umfang: ausschließlich eine grüne Graslandschaft mit dreidimensionalen Grashalmen, blauem Himmel, Sonne und Wolken.
+Kleines 3D-Browserprojekt.
 
-## Online starten
-Nach Aktivierung von GitHub Pages ist das Spiel unter der GitHub-Pages-Adresse dieses Repositories erreichbar.
+## Aktueller Stand – Version 0.2
+Der aktuelle Prototyp zeigt ausschließlich eine grüne Graslandschaft mit einzelnen 3D-Grashalmen, blauem Himmel, einer Sonne und weichen 3D-Wolken. Noch keine Spielfigur, Gebäude, Fahrzeuge oder Missionen.
 
-## Lokal testen
-```text
-Öffne index.html in einem aktuellen Browser mit Internetverbindung.
-```
+## Öffnen
+Die Spielseite wird über GitHub Pages veröffentlicht.
 
-Die 3D-Szene nutzt Three.js als ES-Modul von jsDelivr. Internet ist zum Laden der Bibliothek erforderlich.
+## Technik
+- Three.js als ES-Modul von jsDelivr
+- Optimierte InstancedMesh-Grashalme für Mobilgeräte
+- Internetverbindung zum Laden der 3D-Bibliothek erforderlich
 
 ## Entwicklungsprinzip
-Kleine, einzeln getestete Schritte. Keine Stadt, Figuren oder Fahrzeuge im aktuellen Prototyp.
+Wir bauen in kleinen, einzeln überprüften Schritten. Der nächste Schritt wird erst nach dem Test der aktuellen Landschaft entschieden.
 
-## Späteres Story-Konzept
+## Story-Konzept für später
 Die noch nicht implementierte Story-Idee liegt separat in [LATER_STORY_CONCEPT.md](./LATER_STORY_CONCEPT.md).
