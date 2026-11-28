@@ -1,0 +1,12 @@
+# Godot editor cache and imported files
+.godot/
+.import/
+
+# Exported builds
+/build/
+/export/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.tmp
