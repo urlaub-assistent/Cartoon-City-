@@ -41,11 +41,13 @@ func _build_grass() -> void:
 		)
 		multimesh_resource.set_instance_color(index, green)
 
-	multimesh = multimesh_resource
-	custom_aabb = AABB(
+	var grass_bounds := AABB(
 		Vector3(-field_size * 0.5 - 2.0, -0.2, -field_size * 0.5 - 2.0),
 		Vector3(field_size + 4.0, 3.0, field_size + 4.0)
 	)
+	multimesh_resource.custom_aabb = grass_bounds
+	multimesh = multimesh_resource
+	custom_aabb = grass_bounds
 
 	var grass_material := StandardMaterial3D.new()
 	grass_material.vertex_color_use_as_albedo = true
