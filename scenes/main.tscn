@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="1_grass"]
 [ext_resource type="Script" path="res://scripts/world/cloud_field.gd" id="2_clouds"]
@@ -81,8 +81,9 @@ script = ExtResource("2_clouds")
 cloud_count = 5
 
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 23, 43)
-rotation_degrees = Vector3(-25, 0, 0)
+position = Vector3(0, 24, 40)
+rotation_degrees = Vector3(-18, 0, 0)
+fov = 65.0
 current = true
 fov = 63.0
 near = 0.1
